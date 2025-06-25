@@ -1,76 +1,139 @@
 # Assignment 8
 
+## Lab Setup
+
+- Used fedora virtual machine with NAT networking.
+
 ## Multi-stage Dockerfiles for the full-stack application:
+
+## Steps:
+
+1. Pulled a light base image of `node:18-alpine`.
 
 ![alt text](image.png)
 
+2. Created the multistage docker container for the frontend.
+
+- Created the base stage of the container.
+
 ![alt text](image-1.png)
+
+- Built the base stage.
 
 ![alt text](image-2.png)
 
+- Similarly the build stage was created where the node_modules are copied from the base stage.
+
 ![alt text](image-4.png)
+
+- The container with build stage was also built successfully.
+  **Some issues on the frontend code was found out which was fixed.**
 
 ![alt text](image-3.png)
 
 ![alt text](image-5.png)
 
+3. The `nginx:alpine` image was pulled from dockerhub and the production stage was created where the frontend build folder is moved to the root `/usr/share/nginx/html` and `nginx.conf` is replaced with the `default.conf`.
+
 ![alt text](image-6.png)
 
 ![alt text](image-7.png)
 
+4. The nginx configuration was built and the root where the frontend build file is placed after the build stage.
+
 ![alt text](image-8.png)
 
-![alt text](image-9.png)
-
-![alt text](image-10.png)
-
-![alt text](image-11.png)
-
-![alt text](image-12.png)
+5. The multistage Dockerfile with base,build and production stages are created and the docker image was built which ran smoothly.
 
 ![alt text](image-13.png)
 
+![alt text](image-10.png)
+
+The container of frontend was created in detach mode with port forwarding to the external port of host 80 and internal port 80 of VM.
+
+![alt text](image-11.png)
+
+---
+
+**Error**:
+
+- The container was exiting immediately and the error was figured out using interactive mode of the container.
+
 ![alt text](image-14.png)
+
+- The nginx.conf file had missing `;`.
 
 ![alt text](image-16.png)
 
-![alt text](image-17.png)
+---
 
-![alt text](image-19.png)
+The both backend Dockerfile was created where the yarn install is performed before copying the code from the VM to the working directory of the docker image and a script was created which was used to migrate and start the server.
 
-![alt text](image-18.png)
+- The Dockerfile for backend1 was created and the image was built successfully.
+
+![alt text](image-38.png)
+
+![alt text](image-39.png)
+
+- The Dockerfile for backend2 was created and the image was built successfully.
 
 ![alt text](image-20.png)
 
-![alt text](image-21.png)
+- The script file was created for both backends which is used to migrate the backend and start the server.
 
-![alt text](image-22.png)
+![alt text](image-40.png)
+
+- The script file was made executable.
 
 ![alt text](image-23.png)
 
-![alt text](image-24.png)
+Created a dockerfile for the database from the base inage `postgres:17-alpine`.
+
+When the Docker container is started, the entrypoint is determines the init.sql file in /docker-entrypoint-initdb.d/ and executes it.
 
 ![alt text](image-25.png)
 
+The init.sql script was used to create fellowship database with user fellowship and granting privileges to the user.
+
+![alt text](image-24.png)
+
+The database image was built sucessfully.
+
 ![alt text](image-26.png)
 
-![alt text](image-27.png)
+The database container was ran with network blog-network which was the custom network that was created and it ran smoothly.
 
 ![alt text](image-28.png)
 
+The `backend1` container was ran with network `blog-network`.
+
 ![alt text](image-29.png)
 
-![alt text](image-30.png)
+The `backend1` container was exiting immediately after being ran and the logs of the `backend1` container is created.
+
+It showed a authentication error in the database for user "fellowship".
 
 ![alt text](image-31.png)
 
 ![alt text](image-32.png)
 
+The `init.sql` script was updated and encrypted password was added.
+
+![alt text](image-30.png)
+
+**The issue was resolved when the `my-postgres` backend container in interactive mode and the password of the database was changed from the `fellowship` database.**
+
+Both the backends are ran with network blog-network and both were running smoothly.
+
 ![alt text](image-33.png)
 
 ![alt text](image-34.png)
 
+The running containers were checked using `docker ps` and all the 4 container for the two backends, database and frontend were running.
+
 ![alt text](image-35.png)
+
+The backend servers were tested by using `curl` and the backend servers were running smoothly.
 
 ![alt text](image-36.png)
 
