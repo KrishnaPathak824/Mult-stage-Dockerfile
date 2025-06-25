@@ -1,10 +1,18 @@
 # Assignment 8
 
+---
+
 ## Lab Setup
 
 - Used fedora virtual machine with NAT networking.
 
-## Multi-stage Dockerfiles for the full-stack application:
+---
+
+## Question no 1 : Multi-stage Dockerfiles for the full-stack application:
+
+---
+
+## Frontend multi-stage Dockerfile
 
 ## Steps:
 
@@ -14,7 +22,7 @@
 
 2. Created the multistage docker container for the frontend.
 
-- Created the base stage of the container.
+- Created the base stage where the `package-json` and `yarn-lock` was copied and then the yarn install with `--frozen-lockfile` where the necessary dependencies don't change.
 
 ![alt text](image-1.png)
 
@@ -22,12 +30,13 @@
 
 ![alt text](image-2.png)
 
-- Similarly the build stage was created where the node_modules are copied from the base stage.
+- Similarly the build stage was created where the node_modules are copied from the base stage and the contents of the application was copied to the working directory of the image.
 
 ![alt text](image-4.png)
 
 - The container with build stage was also built successfully.
-  **Some issues on the frontend code was found out which was fixed.**
+
+**Some issues on the frontend code was found out which was fixed.**
 
 ![alt text](image-3.png)
 
@@ -45,11 +54,9 @@
 
 5. The multistage Dockerfile with base,build and production stages are created and the docker image was built which ran smoothly.
 
-![alt text](image-13.png)
-
 ![alt text](image-10.png)
 
-The container of frontend was created in detach mode with port forwarding to the external port of host 80 and internal port 80 of VM.
+6. The container of frontend was created in detach mode with port forwarding to the external port of host 80 and internal port 80 of VM.
 
 ![alt text](image-11.png)
 
@@ -67,7 +74,9 @@ The container of frontend was created in detach mode with port forwarding to the
 
 ---
 
-The both backend Dockerfile was created where the yarn install is performed before copying the code from the VM to the working directory of the docker image and a script was created which was used to migrate and start the server.
+# Backend Multistage Dockerfile
+
+7. The both backend Dockerfile was created where the yarn install is performed before copying the code from the VM to the working directory of the docker image and a script was created which was used to migrate and start the server.
 
 - The Dockerfile for backend1 was created and the image was built successfully.
 
@@ -87,6 +96,10 @@ The both backend Dockerfile was created where the yarn install is performed befo
 
 ![alt text](image-23.png)
 
+---
+
+## Database Dockerfile
+
 Created a dockerfile for the database from the base inage `postgres:17-alpine`.
 
 When the Docker container is started, the entrypoint is determines the init.sql file in /docker-entrypoint-initdb.d/ and executes it.
@@ -101,11 +114,11 @@ The database image was built sucessfully.
 
 ![alt text](image-26.png)
 
-The database container was ran with network blog-network which was the custom network that was created and it ran smoothly.
+The database container was run with network blog-network which was the custom network that was created and it run smoothly.
 
 ![alt text](image-28.png)
 
-The `backend1` container was ran with network `blog-network`.
+The `backend1` container was run with network `blog-network`.
 
 ![alt text](image-29.png)
 
@@ -138,3 +151,45 @@ The backend servers were tested by using `curl` and the backend servers were run
 ![alt text](image-36.png)
 
 ![alt text](image-37.png)
+
+The dockerignore ignores these files while building the docker image.
+
+![alt text](image-41.png)
+
+---
+
+## Question no 2:
+
+**Pushing docker image to the Dockerhub.**
+
+The images were tagged and pushed to dockerhub.
+
+![alt text](image-42.png)
+
+![alt text](image-43.png)
+
+---
+
+## Question no 3:
+
+The issues while orchestrating multiple containers:
+
+1. **Application not accessible from Host :**
+
+While trying to open the application in the host browser with the IP address of the VM it was not working. It was not being mapped properly.
+
+`sudo iptables -P FORWARD ACCEPT`
+`sudo iptables -A FORWARD -i enp0s8 -o docker0 -j ACCEPT`
+`sudo iptables -A FORWARD -i docker0 -o enp0s8 -j ACCEPT`
+
+By default Linux blocks forwarding traffic from the docker container to the outside world.
+
+The iptables commands were configured for packet forwarding rules in Linux to allow network traffic between two interfaces between the host machine and Docker's internal bridge network.
+
+2. **The network custom blog-network for all containers needs to be include while running the containers.**
+
+3. **The different containers needs to be manually started.**
+
+4. **Port Conflicts: Used unique port and mapped them correctly to the host.**
+
+---
