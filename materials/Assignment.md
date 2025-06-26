@@ -10,8 +10,6 @@
 
 ## Question no 1 : Multi-stage Dockerfiles for the full-stack application:
 
----
-
 ## Frontend multi-stage Dockerfile
 
 ## Steps:
@@ -24,7 +22,7 @@
 
 - Created the base stage where the `package-json` and `yarn-lock` was copied and then the yarn install with `--frozen-lockfile` where the necessary dependencies don't change.
 
-![alt text](image-1.png)
+![alt text](image-44.png)
 
 - Built the base stage.
 
@@ -32,7 +30,7 @@
 
 - Similarly the build stage was created where the node_modules are copied from the base stage and the contents of the application was copied to the working directory of the image.
 
-![alt text](image-4.png)
+![alt text](image-45.png)
 
 - The container with build stage was also built successfully.
 
@@ -46,7 +44,7 @@
 
 ![alt text](image-6.png)
 
-![alt text](image-7.png)
+![alt text](image-46.png)
 
 4. The nginx configuration was built and the root where the frontend build file is placed after the build stage.
 
@@ -154,7 +152,19 @@ The backend servers were tested by using `curl` and the backend servers were run
 
 The dockerignore ignores these files while building the docker image.
 
-![alt text](image-41.png)
+![alt text](image-47.png)
+
+## Leverage Caching and Clean up unnecessary files
+
+- The Dockerfile was created in a way that was leveraging caching like installing dependencices before copying the code, copying node_modules from base image.
+
+- Cleaned script, Dockerfile in production stage.
+
+![alt text](image-50.png)
+
+- Cleaned default nginx html files in production stage.
+
+![alt text](image-51.png)
 
 ---
 
